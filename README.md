@@ -34,6 +34,6 @@ Just want to look? Open `demo/demo.html` (English) or `demo/demo-fr.html` (Frenc
 - It works best in Chrome and Edge. The voice depends on your computer: Edge often has the most natural ones.
 - The page spots keywords. It can't tell a good answer from a bad one. That's what Claude is for.
 - The recruiters are invented. The video has no sound.
-- Work rules change. Check the official links before you sign anything. This is a student project, not legal advice.
+- Work rules change. Check the official links before you sign anything. Started by Lina Mahrouch, being completed with first-year AI students. This is not legal advice.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add a question you were really asked.
