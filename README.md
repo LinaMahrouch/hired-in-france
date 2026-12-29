@@ -24,6 +24,8 @@ A Claude skill for international students looking for an internship, an apprenti
 
 Just want to look? Open `demo/demo.html` (English) or `demo/demo-fr.html` (French, with translations) in Chrome or Edge, online.
 
+The landing page is `index.html`. It works once the repository is published with GitHub Pages, or on your computer with a double click.
+
 **The browser asks for the microphone at every question?** That happens when a page is opened as a file. With Node installed, run `node hired-in-france/scripts/serve.mjs demo/demo.html` and open http://localhost:8123.
 
 ## Good to know
