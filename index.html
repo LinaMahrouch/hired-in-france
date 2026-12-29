@@ -23,10 +23,11 @@ nav{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-conten
 footer{background:var(--ink);color:var(--paper);padding:46px max(5vw,16px);font-size:16px}footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px 56px}
 @media(max-aspect-ratio:95/100){.hero{width:auto;right:16px;bottom:3vh;background:var(--paper);border-radius:24px;padding:20px}.hero p{font-size:17px;margin:10px 0 16px}h1{font-size:clamp(31px,8.4vw,60px)}}
 @media(max-width:800px){#who{grid-template-columns:minmax(0,1fr)}#who img{aspect-ratio:4/3}#fix dl div{grid-template-columns:minmax(0,1fr)}nav div a:nth-child(-n+2){display:none}}
+#live{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .35s}
 </style></head><body>
 <nav><b>Hired in France</b><div><a href="#who">The recruiters</a><a href="#law">Can I work?</a><a href="#get">Get it</a></div></nav>
 <main>
-<section id="story"><div id="stage"><canvas id="film" role="img" aria-label="A giant clay recruiter behind a desk. With each good answer a labelled block lands on the desk and the recruiter shrinks to human size."></canvas>
+<section id="story"><div id="stage"><canvas id="film" role="img" aria-label="A giant clay recruiter behind a desk. With each good answer a labelled block lands on the desk and the recruiter shrinks to human size."></canvas><iframe id="live" src="demo/demo.html#scrub" title="Animated 3D scene" tabindex="-1" aria-hidden="true"></iframe>
 <div class="hero" data-a="0" data-b=".08"><h1>The better you answer, the smaller they get.</h1><p>Practise your interview in France, out loud, with a recruiter who starts as a giant.</p><div class="row"><a class="btn" href="demo/demo.html">Face the recruiter</a><a class="btn w" href="#get">Get the skill</a></div></div>
 <div class="ask" data-a=".1" data-b=".255">So, tell me about yourself.</div><div class="ask" data-a=".27" data-b=".42">Tell me about a project you're proud of.</div><div class="ask" data-a=".44" data-b=".57">Your diploma isn't French. Can you explain it to me?</div><div class="ask" data-a=".59" data-b=".715">Tell me about a time something went wrong.</div><div class="ask" data-a=".735" data-b=".87">Do you have any questions for me?</div><div class="ask" data-a=".9" data-b="1">Same size now.</div>
 </div></section>
@@ -41,13 +42,18 @@ footer{background:var(--ink);color:var(--paper);padding:46px max(5vw,16px);font-
 <footer><div class="in"><p>A student project, made in class with Claude. The recruiters are invented. This isn't legal advice.</p><p>Speech recognition comes from your browser, which may send your voice to its maker. You can always type. Works best in Chrome or Edge.</p><p>Were you asked a strange question? <a href="https://github.com/LinaMahrouch/hired-in-france/blob/main/CONTRIBUTING.md">Add it to the list</a>.</p></div></footer>
 <script>
 const N=64,FY=.55;
-/* ---------- the story: frames follow the scroll ---------- */
-{const box=document.getElementById('story'),cv=document.getElementById('film'),x=cv.getContext('2d'),says=[...box.querySelectorAll('[data-a]')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let set='',im=[],now=-1,want=0,drawn='';
-const load=k=>{if(set===k)return;set=k;im=Array(N);drawn='';const order=[0];for(const s of[16,8,4,2,1])for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);let n=0;const mine=k,next=()=>{if(n>=order.length||set!==mine)return;const i=order[n++],p=new Image();p.onload=()=>{if(set===mine)im[i]=p;drawn='';next()};p.onerror=next;p.src=`site/story/${k}${i}.webp`};for(let q=0;q<6;q++)next()};
-const size=()=>{const r=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;drawn='';load(cv.clientWidth<cv.clientHeight*.95?'p':'l')};
-const draw=()=>{requestAnimationFrame(draw);const r=box.getBoundingClientRect(),q=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));want=q;if(r.bottom<-50)return;now=now<0||calm?want:now+(want-now)*.14;const i=Math.round(now*(N-1));let j=i;for(let d=0;d<N;d++){if(im[i-d]){j=i-d;break}if(im[i+d]){j=i+d;break}}
+/* ---------- the story: the real 3D scene follows the scroll ---------- */
+{const box=document.getElementById('story'),live=document.getElementById('live'),cv=document.getElementById('film'),x=cv.getContext('2d'),says=[...box.querySelectorAll('[data-a]')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let im=[],now=-1,drawn='',ready=false,plan=false,prev=0,sent='',set='l';
+const get=i=>{const p=new Image();p.onload=()=>{im[i]=p;drawn=''};p.src=`site/story/${set}${i}.webp`};
+const size=()=>{const r=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;drawn='';const k=cv.clientWidth<cv.clientHeight*.95?'p':'l';if(k!==set||!im.length){set=k;im=[];get(0);if(plan)pictures()}};
+// only if the 3D cannot run: fall back to still pictures
+const pictures=()=>{plan=true;for(let i=1;i<N;i++)get(i)};
+addEventListener('message',e=>{if(e.source===live.contentWindow&&e.data==='scrub-ready'){ready=true;live.style.opacity=1}});
+addEventListener('load',()=>setTimeout(()=>{if(!ready)pictures()},9000));
+const step=ms=>{requestAnimationFrame(step);const dt=Math.min(.1,(ms-prev)/1000||0);prev=ms;const r=box.getBoundingClientRect(),want=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))),on=r.bottom>0;
+ now=now<0||calm?want:Math.abs(want-now)<.0002?want:now+(want-now)*(1-Math.exp(-dt*7));const msg=on+' '+now.toFixed(5);if(msg!==sent||!ready){sent=msg;live.contentWindow.postMessage({scrub:now,on},'*')}if(!on)return;
  says.forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b,o=Math.min(1,a<=0?1:(now-a)/.018,b>=1?1:(b-now)/.018);e.style.opacity=Math.max(0,o);e.style.visibility=o>0?'visible':'hidden'});
- const p=im[j],k=j+set;if(!p||k===drawn)return;drawn=k;const s=Math.max(cv.width/p.width,cv.height/p.height),w=p.width*s,h=p.height*s;x.drawImage(p,(cv.width-w)/2,(cv.height-h)*FY,w,h)};
-new ResizeObserver(size).observe(cv);size();draw()}
+ if(ready)return;const i=plan?Math.round(now*(N-1)):0;let p;for(let d=0;d<N&&!p;d++)p=im[i-d]||im[i+d];if(!p||drawn===p.src)return;drawn=p.src;const s=Math.max(cv.width/p.width,cv.height/p.height),w=p.width*s,h=p.height*s;x.drawImage(p,(cv.width-w)/2,(cv.height-h)*FY,w,h)};
+new ResizeObserver(size).observe(cv);size();requestAnimationFrame(step)}
 
 </script></body></html>
